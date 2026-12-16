@@ -1,0 +1,973 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نورینو | بازی یلدایی</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Vazirmatn", sans-serif;
+      color: #fff;
+      background:
+        radial-gradient(circle at 15% 15%, #40236d 0, transparent 30%),
+        radial-gradient(circle at 85% 80%, #173c70 0, transparent 35%),
+        linear-gradient(135deg, #10152f, #191638 55%, #102b49);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .45;
+      background-image:
+        radial-gradient(#fff 1px, transparent 1px),
+        radial-gradient(#8deaff 1px, transparent 1px);
+      background-size: 58px 58px, 91px 91px;
+      background-position: 0 0, 25px 35px;
+    }
+
+    .container {
+      position: relative;
+      width: min(100%, 560px);
+      padding: 20px 25px;
+      text-align: center;
+      border: 1px solid rgba(133, 225, 255, .35);
+      border-radius: 28px;
+      background: rgba(15, 22, 52, .78);
+      box-shadow:
+        0 0 35px rgba(50, 190, 255, .14),
+        inset 0 0 30px rgba(160, 90, 255, .08);
+      backdrop-filter: blur(12px);
+    }
+
+    .logo-container {
+      width: 100%;
+      height: 135px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 0 auto 12px;
+      overflow: hidden;
+    }
+
+    .main-logo {
+      display: block;
+      width: 190px;
+      max-width: 70%;
+      height: 130px;
+      object-fit: contain;
+      filter: drop-shadow(0 0 12px rgba(100, 110, 255, .3));
+    }
+
+    .subtitle {
+      color: #c9d8ff;
+      margin: 8px 0 24px;
+      font-size: 15px;
+      line-height: 1.9;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 15px 17px;
+      margin: 0 0 12px;
+      border: 1px solid rgba(115, 224, 255, .55);
+      border-radius: 14px;
+      outline: none;
+      background: rgba(255,255,255,.07);
+      color: white;
+      font: inherit;
+      text-align: center;
+    }
+
+    .name-input::placeholder { color: #aab8d8; }
+
+    .name-input:focus {
+      border-color: #75eaff;
+      box-shadow: 0 0 15px rgba(91, 220, 255, .25);
+    }
+
+    .menu {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .menu a,
+    .menu button {
+      display: block;
+      width: 100%;
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(124, 224, 255, .5);
+      background: linear-gradient(
+        100deg,
+        rgba(42, 91, 151, .65),
+        rgba(101, 55, 153, .65)
+      );
+      color: white;
+      text-decoration: none;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .menu a:hover,
+    .menu button:hover {
+      transform: translateY(-2px);
+      border-color: #9af2ff;
+      box-shadow: 0 0 18px rgba(91, 220, 255, .25);
+    }
+
+    .menu .primary {
+      background: linear-gradient(100deg, #087eaa, #7445bd);
+      border-color: #8cecff;
+    }
+
+    .auth-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 5px;
+    }
+
+    .auth-actions button {
+      padding: 13px 10px;
+      border-radius: 13px;
+      border: 1px solid rgba(124, 224, 255, .5);
+      background: linear-gradient(100deg, #087eaa, #7445bd);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .auth-actions button:hover {
+      box-shadow: 0 0 16px rgba(91, 220, 255, .25);
+    }
+
+    .message {
+      display: none;
+      margin: 12px 0;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.8;
+      background: rgba(255,255,255,.07);
+    }
+
+    .message.error { color: #ff9aab; }
+    .message.success { color: #8effc0; }
+
+    .account-panel {
+      display: none;
+      margin-top: 12px;
+    }
+
+    .welcome {
+      color: #9af2ff;
+      margin: 8px 0 15px;
+      font-weight: 700;
+    }
+
+    .profile-card {
+      margin: 0 0 20px;
+      padding: 19px;
+      text-align: right;
+      border: 1px solid rgba(132, 190, 255, .32);
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(116, 69, 189, .24), transparent 45%),
+        linear-gradient(135deg, rgba(28, 48, 91, .85), rgba(38, 29, 76, .85));
+      box-shadow:
+        0 0 22px rgba(91, 150, 255, .10),
+        inset 0 0 20px rgba(255,255,255,.025);
+    }
+
+    .profile-top {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+
+    .profile-avatar {
+      width: 54px;
+      height: 54px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 17px;
+      font-size: 25px;
+      background: linear-gradient(135deg, #087eaa, #7445bd);
+      border: 1px solid rgba(157, 231, 255, .55);
+      box-shadow: 0 0 18px rgba(91, 220, 255, .2);
+    }
+
+    .profile-identity {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .profile-label {
+      color: #aab8d8;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .profile-name {
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .level-badge {
+      padding: 7px 11px;
+      border-radius: 11px;
+      color: #d9c9ff;
+      background: rgba(142, 91, 220, .2);
+      border: 1px solid rgba(180, 143, 255, .35);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .level-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .level-info .title {
+      color: #dce8ff;
+      font-weight: 700;
+    }
+
+    .level-info .xp-value {
+      color: #9af2ff;
+      font-weight: 700;
+      direction: ltr;
+    }
+
+    .progress-track {
+      height: 11px;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(5, 12, 35, .75);
+      border: 1px solid rgba(137, 183, 255, .18);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #28d7e8, #8b69ff);
+      box-shadow: 0 0 12px rgba(91, 220, 255, .45);
+      transition: width .5s ease;
+    }
+
+    .profile-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 11px;
+      color: #aab8d8;
+      font-size: 11px;
+    }
+
+    .profile-bottom strong {
+      color: #d9c9ff;
+      font-weight: 700;
+    }
+
+    .logout-button {
+      margin-top: 12px;
+      padding: 9px 16px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 10px;
+      background: rgba(255,255,255,.07);
+      color: #c9d8ff;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: wait;
+      transform: none !important;
+    }
+
+    .footer {
+      margin-top: 24px;
+      color: #aab8d8;
+      font-size: 12px;
+    }
+
+    .creators-credit {
+      margin: 7px 0 0;
+      color: rgba(201, 216, 255, .68);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .1px;
+    }
+
+    /* پنجره امتیاز درس‌ها */
+    .scores-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      background: rgba(3, 7, 24, .82);
+      backdrop-filter: blur(9px);
+    }
+
+    .scores-modal.active {
+      display: flex;
+      animation: modalFade .2s ease;
+    }
+
+    @keyframes modalFade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .scores-box {
+      position: relative;
+      width: min(100%, 430px);
+      padding: 25px 22px;
+      border-radius: 23px;
+      border: 1px solid rgba(133, 225, 255, .4);
+      background:
+        radial-gradient(circle at 90% 0%, rgba(116, 69, 189, .25), transparent 45%),
+        linear-gradient(145deg, #172448, #21183f);
+      box-shadow:
+        0 0 35px rgba(50, 190, 255, .18),
+        inset 0 0 25px rgba(160, 90, 255, .08);
+      text-align: right;
+      animation: modalUp .25s ease;
+    }
+
+    @keyframes modalUp {
+      from { transform: translateY(15px) scale(.97); }
+      to { transform: translateY(0) scale(1); }
+    }
+
+    .scores-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 25px;
+    }
+
+    .scores-title {
+      margin: 0;
+      color: #9af2ff;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .close-scores {
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(255,255,255,.2);
+      border-radius: 10px;
+      background: rgba(255,255,255,.08);
+      color: white;
+      font: inherit;
+      font-size: 20px;
+      cursor: pointer;
+      transition: .2s;
+    }
+
+    .close-scores:hover {
+      background: rgba(255, 100, 130, .2);
+      border-color: #ff9aab;
+    }
+
+    .subject-item {
+      margin-bottom: 21px;
+    }
+
+    .subject-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      font-size: 13px;
+    }
+
+    .subject-name {
+      color: #e5eaff;
+      font-weight: 700;
+    }
+
+    .subject-value {
+      color: #9af2ff;
+      direction: ltr;
+      font-weight: 700;
+    }
+
+    .subject-track {
+      height: 10px;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 20px;
+      background: rgba(5, 12, 35, .75);
+      border: 1px solid rgba(137, 183, 255, .15);
+    }
+
+    .subject-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #28d7e8, #8b69ff);
+      box-shadow: 0 0 10px rgba(91, 220, 255, .4);
+      transition: width .6s ease;
+    }
+
+    .scores-note {
+      margin: 20px 0 0;
+      color: #aab8d8;
+      font-size: 11px;
+      text-align: center;
+    }
+
+    @media (max-width: 420px) {
+      .container { padding: 24px 18px; }
+
+      .logo-container { height: 115px; }
+
+      .main-logo {
+        width: 165px;
+        height: 110px;
+      }
+
+      .profile-card {
+        padding: 16px;
+      }
+
+      .scores-box {
+        padding: 22px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+
+    <div class="logo-container">
+      <img
+        src="./noorino-logo.webp"
+        alt="لوگوی نورینو"
+        class="main-logo"
+      >
+    </div>
+
+    <p class="subtitle">
+🍉چالــــش شب یلدای نـوریــنو🍉  </p>
+
+    <section id="authPanel">
+      <input
+        id="username"
+        class="name-input"
+        type="text"
+        maxlength="20"
+        placeholder="نام کاربری"
+        autocomplete="username"
+      >
+
+      <input
+        id="password"
+        class="name-input"
+        type="password"
+        placeholder="رمز عبور"
+        autocomplete="current-password"
+      >
+
+      <div class="auth-actions">
+        <button type="button" id="loginButton" onclick="login()">
+          ورود به حساب
+        </button>
+
+        <button type="button" id="registerButton" onclick="register()">
+          ساخت حساب
+        </button>
+      </div>
+
+      <div id="message" class="message"></div>
+    </section>
+
+    <section id="accountPanel" class="account-panel">
+
+      <div class="profile-card">
+
+        <div class="profile-top">
+          <div class="profile-avatar">👤</div>
+
+          <div class="profile-identity">
+            <div class="profile-label">پروفایل بازیکن</div>
+            <div class="profile-name" id="profileName">بازیکن</div>
+          </div>
+
+          <div class="level-badge" id="levelBadge">سطح ۱</div>
+        </div>
+
+        <div class="level-info">
+          <span class="title">پیشرفت سطح بعدی</span>
+          <span class="xp-value" id="levelXP">۰ / ۱۰ XP</span>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="levelProgress"></div>
+        </div>
+
+        <div class="profile-bottom">
+          <span>مجموع امتیاز: <strong id="totalXP">۰ XP</strong></span>
+          <span id="remainingXP">۱۰ XP تا سطح بعدی</span>
+        </div>
+      </div>
+
+      <nav class="menu">
+        <a class="primary" href="game.html" onclick="return startSolo()">
+شـــروع بــازی 🎮        </a>
+
+
+        <button type="button" onclick="openSubjectScores()">
+آمـار امتـیـاز هـا 📊        </button>
+</nav>
+
+      <button class="logout-button" onclick="logout()">
+        خروج از حساب
+      </button>
+    </section>
+
+    <p class="footer">NOORINO · ویژه شب یلدا</p>
+    <p class="creators-credit">توسط بهار جنگی و هلیا پناهنده </p>
+
+  </main>
+
+  <!-- پنجره امتیاز درس‌ها -->
+  <div
+    class="scores-modal"
+    id="scoresModal"
+    onclick="handleModalBackdrop(event)"
+  >
+    <div class="scores-box">
+
+      <div class="scores-header">
+        <h2 class="scores-title">🏆 امتیاز درس‌ها</h2>
+
+        <button
+          type="button"
+          class="close-scores"
+          onclick="closeSubjectScores()"
+          aria-label="بستن"
+        >×</button>
+      </div>
+
+      <div class="subject-item">
+        <div class="subject-info">
+          <span class="subject-name">📿 دینی</span>
+          <span class="subject-value" id="religionXP">۰ XP</span>
+        </div>
+        <div class="subject-track">
+          <div class="subject-fill" id="religionProgress"></div>
+        </div>
+      </div>
+
+      <div class="subject-item">
+        <div class="subject-info">
+          <span class="subject-name">📐 ریاضی فنی</span>
+          <span class="subject-value" id="mathXP">۰ XP</span>
+        </div>
+        <div class="subject-track">
+          <div class="subject-fill" id="mathProgress"></div>
+        </div>
+      </div>
+
+      <div class="subject-item">
+        <div class="subject-info">
+          <span class="subject-name">📚 ادبیات فارسی</span>
+          <span class="subject-value" id="literatureXP">۰ XP</span>
+        </div>
+        <div class="subject-track">
+          <div class="subject-fill" id="literatureProgress"></div>
+        </div>
+      </div>
+
+      <div class="subject-item">
+        <div class="subject-info">
+          <span class="subject-name">🕌 عربی</span>
+          <span class="subject-value" id="arabicXP">۰ XP</span>
+        </div>
+        <div class="subject-track">
+          <div class="subject-fill" id="arabicProgress"></div>
+        </div>
+      </div>
+
+      <p class="scores-note">
+        با هر ۱۰ امتیاز در هر درس، یک نوار کامل می‌شود.
+      </p>
+
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "";
+
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+    const messageBox = document.getElementById("message");
+
+    // صدای کلیک برای دکمه‌ها و لینک‌های قابل کلیک
+    let clickAudioContext = null;
+
+    function playClickSound() {
+      try {
+        const AudioContextClass =
+          window.AudioContext || window.webkitAudioContext;
+
+        if (!AudioContextClass) return;
+
+        if (!clickAudioContext) {
+          clickAudioContext = new AudioContextClass();
+        }
+
+        if (clickAudioContext.state === "suspended") {
+          clickAudioContext.resume();
+        }
+
+        const oscillator = clickAudioContext.createOscillator();
+        const gain = clickAudioContext.createGain();
+
+        oscillator.type = "sine";
+        oscillator.frequency.setValueAtTime(
+          850,
+          clickAudioContext.currentTime
+        );
+        oscillator.frequency.exponentialRampToValueAtTime(
+          520,
+          clickAudioContext.currentTime + 0.045
+        );
+
+        gain.gain.setValueAtTime(
+          0.0001,
+          clickAudioContext.currentTime
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.12,
+          clickAudioContext.currentTime + 0.008
+        );
+        gain.gain.exponentialRampToValueAtTime(
+          0.0001,
+          clickAudioContext.currentTime + 0.065
+        );
+
+        oscillator.connect(gain);
+        gain.connect(clickAudioContext.destination);
+
+        oscillator.start();
+        oscillator.stop(clickAudioContext.currentTime + 0.07);
+
+      } catch (error) {
+        console.warn("صدای کلیک پخش نشد:", error);
+      }
+    }
+
+    document.addEventListener("click", function(event) {
+      const clickable = event.target.closest("button, a");
+
+      if (clickable && !clickable.disabled) {
+        playClickSound();
+      }
+    }, true);
+
+    function showMessage(text, type = "error") {
+      messageBox.textContent = text;
+      messageBox.className = "message " + type;
+      messageBox.style.display = "block";
+    }
+
+    function setLoading(loading) {
+      document.getElementById("loginButton").disabled = loading;
+      document.getElementById("registerButton").disabled = loading;
+    }
+
+    // خواندن امتیاز ذخیره‌شده بازیکن از حافظه بازی
+    function getPlayerProgress(username) {
+      const storageKey =
+        "noorinoProgress_v2_" + encodeURIComponent(username);
+
+      const emptySubjects = {
+        religion: 0,
+        math: 0,
+        literature: 0,
+        arabic: 0
+      };
+
+      try {
+        const savedProgress = localStorage.getItem(storageKey);
+
+        if (!savedProgress) {
+          return {
+            totalXP: 0,
+            subjectXP: emptySubjects
+          };
+        }
+
+        const progress = JSON.parse(savedProgress);
+        const savedSubjects = progress.subjectXP || {};
+
+        return {
+          totalXP: Number(progress.totalXP ?? progress.xpUnits ?? 0) || 0,
+
+          subjectXP: {
+            religion: Math.max(0, Number(savedSubjects.religion) || 0),
+            math: Math.max(0, Number(savedSubjects.math) || 0),
+            literature: Math.max(0, Number(savedSubjects.literature) || 0),
+            arabic: Math.max(0, Number(savedSubjects.arabic) || 0)
+          }
+        };
+
+      } catch (error) {
+        console.error("خطا در خواندن اطلاعات پروفایل:", error);
+
+        return {
+          totalXP: 0,
+          subjectXP: emptySubjects
+        };
+      }
+    }
+
+    // نمایش اطلاعات واقعی پیشرفت بازیکن
+    function updateProfile(username) {
+      const progress = getPlayerProgress(username);
+      const totalXP = Math.max(0, progress.totalXP);
+
+      const level = Math.floor(totalXP / 10) + 1;
+      const currentLevelXP = totalXP % 10;
+      const percentage = (currentLevelXP / 10) * 100;
+      const remainingXP = 10 - currentLevelXP;
+
+      document.getElementById("profileName").textContent = username;
+
+      document.getElementById("levelBadge").textContent =
+        "سطح " + level.toLocaleString("fa-IR");
+
+      document.getElementById("levelXP").textContent =
+        currentLevelXP.toLocaleString("fa-IR") + " / ۱۰ XP";
+
+      document.getElementById("levelProgress").style.width =
+        percentage + "%";
+
+      document.getElementById("totalXP").textContent =
+        totalXP.toLocaleString("fa-IR", {
+          maximumFractionDigits: 2
+        }) + " XP";
+
+      document.getElementById("remainingXP").textContent =
+        remainingXP.toLocaleString("fa-IR", {
+          maximumFractionDigits: 2
+        }) + " XP تا سطح بعدی";
+
+      updateSubjectScores(progress.subjectXP);
+    }
+
+    // به‌روزرسانی امتیازهای هر درس
+    function updateSubjectScores(subjectXP) {
+      const subjects = [
+        "religion",
+        "math",
+        "literature",
+        "arabic"
+      ];
+
+      subjects.forEach(subject => {
+        const xp = subjectXP[subject] || 0;
+        const currentProgress = xp % 10;
+
+        document.getElementById(subject + "XP").textContent =
+          xp.toLocaleString("fa-IR") + " XP";
+
+        document.getElementById(subject + "Progress").style.width =
+          (currentProgress * 10) + "%";
+      });
+    }
+
+    function openSubjectScores() {
+      const username = localStorage.getItem("noorinoPlayerName");
+
+      if (!username) return;
+
+      const progress = getPlayerProgress(username);
+      updateSubjectScores(progress.subjectXP);
+
+      document.getElementById("scoresModal").classList.add("active");
+    }
+
+    function closeSubjectScores() {
+      document.getElementById("scoresModal").classList.remove("active");
+    }
+
+    function handleModalBackdrop(event) {
+      if (event.target.id === "scoresModal") {
+        closeSubjectScores();
+      }
+    }
+
+    document.addEventListener("keydown", function(event) {
+      if (event.key === "Escape") {
+        closeSubjectScores();
+      }
+    });
+
+    function showAccount(username) {
+      document.getElementById("authPanel").style.display = "none";
+      document.getElementById("accountPanel").style.display = "block";
+
+      updateProfile(username);
+    }
+
+    function showAuth() {
+      document.getElementById("authPanel").style.display = "block";
+      document.getElementById("accountPanel").style.display = "none";
+    }
+
+    async function login() {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showMessage("نام کاربری و رمز عبور رو وارد کن.");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(API_URL + "/api/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "ورود انجام نشد.");
+        }
+
+        localStorage.setItem("noorinoPlayerName", data.user.username);
+        localStorage.setItem("noorinoAccessToken", data.access_token);
+        localStorage.setItem("noorinoRefreshToken", data.refresh_token);
+        localStorage.setItem("noorinoUserId", data.user.id);
+
+        passwordInput.value = "";
+        showAccount(data.user.username);
+
+      } catch (error) {
+        showMessage(
+          error.message.includes("Failed to fetch")
+            ? "اتصال به سرور برقرار نشد. مطمئن شو سرور روشنه."
+            : error.message
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    async function register() {
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username || !password) {
+        showMessage("نام کاربری و رمز عبور رو وارد کن.");
+        return;
+      }
+
+      setLoading(true);
+
+      try {
+        const response = await fetch(API_URL + "/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            username,
+            password,
+            displayName: username
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "ثبت‌نام انجام نشد.");
+        }
+
+        showMessage("حساب ساخته شد؛ در حال ورود...", "success");
+
+        await login();
+
+      } catch (error) {
+        showMessage(
+          error.message.includes("Failed to fetch")
+            ? "اتصال به سرور برقرار نشد. مطمئن شو سرور روشنه."
+            : error.message
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("noorinoPlayerName");
+      localStorage.removeItem("noorinoAccessToken");
+      localStorage.removeItem("noorinoRefreshToken");
+      localStorage.removeItem("noorinoUserId");
+
+      usernameInput.value = "";
+      passwordInput.value = "";
+
+      closeSubjectScores();
+      showAuth();
+    }
+
+    function startSolo() {
+      return Boolean(localStorage.getItem("noorinoAccessToken"));
+    }
+    // نمایش حساب قبلی در صورت وجود اطلاعات ورود
+    const savedUsername = localStorage.getItem("noorinoPlayerName");
+    const savedToken = localStorage.getItem("noorinoAccessToken");
+
+    if (savedUsername && savedToken) {
+      showAccount(savedUsername);
+    }
+  </script>
+</body>
+</html>

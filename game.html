@@ -1,0 +1,1033 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10152f">
+<title>نورینو | بازی آموزشی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+:root{--cyan:#70eaff;--purple:#a879ff;--pink:#ff6db6;--green:#5dffbd;--red:#ff557c}
+body{margin:0;min-height:100vh;padding:24px 14px;display:flex;justify-content:center;align-items:flex-start;overflow-x:hidden;font-family:Vazirmatn,sans-serif;color:#fff;background:radial-gradient(ellipse at 12% 18%,rgba(116,49,190,.34),transparent 34%),radial-gradient(ellipse at 88% 82%,rgba(0,174,218,.24),transparent 36%),radial-gradient(circle at 50% 0%,rgba(63,66,160,.22),transparent 42%),linear-gradient(135deg,#090d22,#171331 55%,#071d35)}
+body:before,body:after{content:"✦";position:fixed;color:rgba(143,226,255,.55);font-size:24px;text-shadow:0 0 18px #65dfff;pointer-events:none;animation:starFloat 5s ease-in-out infinite}
+body:before{top:12%;left:8%}body:after{right:9%;bottom:13%;animation-delay:1.8s}
+@keyframes starFloat{0%,100%{transform:translateY(0) scale(.8);opacity:.45}50%{transform:translateY(-13px) scale(1.2);opacity:1}}
+.game-positioner{width:min(100%,720px);position:relative;flex:0 0 auto}
+.game{width:100%;position:relative;padding:clamp(20px,4vw,34px);border-radius:28px;border:1px solid rgba(112,234,255,.38);background:linear-gradient(145deg,rgba(17,25,58,.94),rgba(17,19,48,.92));box-shadow:0 0 24px rgba(67,197,255,.14),0 0 70px rgba(146,77,255,.12),inset 0 0 30px rgba(115,145,255,.045);backdrop-filter:blur(14px);animation:panelIn .65s cubic-bezier(.2,.8,.2,1) both;transition:border-color .2s,box-shadow .2s}
+.game.danger{border:3px solid #ff315f!important;outline:2px solid rgba(255,49,95,.42);outline-offset:4px;box-shadow:0 0 10px #ff315f,0 0 24px #ff315f,0 0 52px rgba(255,35,90,.95),0 0 90px rgba(255,35,90,.5),inset 0 0 30px rgba(255,40,90,.24)!important;animation:dangerPulse .55s ease-in-out infinite alternate!important}
+@keyframes dangerPulse{from{border-color:#ff315f;box-shadow:0 0 10px #ff315f,0 0 25px rgba(255,49,95,.75),inset 0 0 18px rgba(255,40,90,.12)}to{border-color:#ff9ab0;box-shadow:0 0 20px #ff315f,0 0 48px rgba(255,49,95,1),0 0 78px rgba(255,35,90,.65),inset 0 0 32px rgba(255,40,90,.3)}}
+@keyframes panelIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;color:#d3ddff;font-size:13px}
+.brand{direction:ltr;color:var(--cyan);font-size:21px;font-weight:900;letter-spacing:1px;text-shadow:0 0 14px rgba(70,220,255,.8)}
+.top-pill{padding:7px 12px;border:1px solid rgba(139,179,255,.23);border-radius:999px;background:rgba(255,255,255,.055)}
+.sound-toggle{border:1px solid rgba(112,234,255,.35);color:#dffaff;background:rgba(65,145,190,.13);border-radius:999px;padding:7px 12px;font:inherit;cursor:pointer}
+.progress{height:9px;margin:22px 0 25px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
+.progress-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#46e9f4,#8b75ff,#ff73c5);box-shadow:0 0 13px rgba(91,220,255,.65);transition:width .55s cubic-bezier(.2,.8,.2,1)}
+.timer-row{display:flex;align-items:center;gap:12px;margin:-8px 0 20px}
+.timer-track{height:9px;flex:1;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 4px rgba(0,0,0,.25)}
+.timer-fill{height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#5dffbd,#70eaff);box-shadow:0 0 13px rgba(93,255,189,.5);transform-origin:right;transition:width .1s linear,background .25s}
+.timer-number{min-width:48px;text-align:center;padding:5px 10px;border:1px solid rgba(112,234,255,.35);border-radius:12px;background:rgba(65,145,190,.13);color:#b9f7ff;font-weight:900;font-variant-numeric:tabular-nums}
+.timer-number.urgent{color:#ff8aa5;border-color:rgba(255,85,124,.7);background:rgba(255,65,100,.15);animation:timerPulse .55s ease-in-out infinite alternate}
+.timer-fill.urgent{background:linear-gradient(90deg,#ffb34f,#ff557c);box-shadow:0 0 16px rgba(255,85,124,.75)}
+@keyframes timerPulse{to{transform:scale(1.08);box-shadow:0 0 16px rgba(255,85,124,.5)}}
+.question-label{display:inline-flex;align-items:center;gap:7px;margin-bottom:12px;color:var(--cyan);font-size:14px;font-weight:800}
+.question-label:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+h1{font-size:clamp(21px,4.7vw,29px);line-height:1.85;margin:0 0 23px;font-weight:800;text-shadow:0 2px 18px rgba(117,153,255,.18)}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.answer{min-width:0;min-height:78px;padding:13px 14px;display:flex;align-items:center;gap:11px;border:1px solid rgba(124,224,255,.38);border-radius:17px;background:linear-gradient(135deg,rgba(92,130,205,.13),rgba(255,255,255,.045));color:#fff;text-align:right;font:inherit;font-size:14px;line-height:1.7;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.answer:hover:not(:disabled){transform:translateY(-3px);border-color:var(--cyan);background:rgba(64,174,220,.16);box-shadow:0 0 18px rgba(76,218,255,.18)}
+.answer:focus-visible,.next:focus-visible,.sound-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.number{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:rgba(92,207,255,.15);color:#a5f1ff;font-weight:900;box-shadow:inset 0 0 10px rgba(93,220,255,.08)}
+.answer:disabled{cursor:default;opacity:.88}
+.answer.correct{border:2px solid var(--green);background:rgba(30,230,135,.18);box-shadow:0 0 18px rgba(53,255,155,.45),inset 0 0 15px rgba(53,255,155,.12);animation:correctPop .55s ease}
+.answer.correct .number{background:rgba(35,220,145,.2);color:var(--green)}
+.answer.wrong{border:2px solid var(--red);background:rgba(255,45,85,.17);box-shadow:0 0 15px rgba(255,55,95,.45);animation:wrongShake .34s ease-in-out}
+.answer.wrong .number{background:rgba(255,70,110,.2);color:#ff9bb0}
+@keyframes correctPop{0%{transform:scale(1)}45%{transform:scale(1.045)}100%{transform:scale(1)}}
+@keyframes wrongShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}50%{transform:translateX(3px)}75%{transform:translateX(-2px)}}
+.feedback{
+  display:block;
+  box-sizing:border-box;
+  height:76px;
+  min-height:76px;
+  max-height:76px;
+  overflow:hidden;
+  margin:12px 0 0;
+  padding:14px 16px;
+  border:1px solid rgba(132,178,255,.24);
+  border-radius:15px;
+  background:rgba(95,119,190,.1);
+  color:#e3edff;
+  font-size:13px;
+  line-height:1.9;
+  visibility:visible;
+  opacity:1;
+  transition:background .25s ease,border-color .25s ease;
+}
+
+.feedback.show{
+  animation:feedbackIn .35s ease both;
+}
+
+.feedback.good{
+  border-color:rgba(93,255,189,.4);
+  background:rgba(42,180,125,.09);
+}
+
+.feedback.bad{
+  border-color:rgba(255,85,124,.4);
+  background:rgba(200,55,90,.09);
+}
+.source{display:block;margin-top:5px;color:#a9c5e8;font-size:11px;font-weight:500}
+@keyframes feedbackIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+.next-wrap{
+  height:66px;
+  min-height:66px;
+  display:flex;
+  align-items:flex-start;
+  justify-content:center;
+  margin-top:12px;
+}
+
+.next-wrap .next{
+  opacity:.45;
+  filter:grayscale(1);
+  pointer-events:none;
+  cursor:not-allowed;
+  transition:opacity .3s ease,filter .3s ease;
+}
+
+.next-wrap.show .next{
+  opacity:1;
+  filter:grayscale(0);
+  pointer-events:auto;
+  cursor:pointer;
+}.next{position:relative;z-index:3;min-width:min(100%,240px);padding:13px 27px;border:1px solid rgba(175,231,255,.65);border-radius:15px;background:linear-gradient(100deg,#087eaa,#7445bd 58%,#b34eaa);color:white;font:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 0 18px rgba(95,151,255,.3),inset 0 1px rgba(255,255,255,.2);transition:box-shadow .2s,filter .2s}
+.next:hover{filter:brightness(1.12);box-shadow:0 0 25px rgba(118,157,255,.5)}
+.hidden{display:none!important}
+.result{text-align:center;padding:30px 8px 18px;animation:panelIn .55s ease both}
+.result-icon{font-size:54px;filter:drop-shadow(0 0 15px rgba(255,210,90,.5))}
+.result h2{color:var(--cyan);font-size:clamp(25px,6vw,34px);margin:8px 0}
+.result p{color:#e1e9ff;line-height:2}
+.final-score{color:#ffe48c;font-size:27px;font-weight:900;text-shadow:0 0 16px rgba(255,205,80,.4)}
+.back{display:inline-block;margin-top:18px;padding:12px 21px;border:1px solid var(--cyan);border-radius:13px;background:rgba(64,174,220,.13);color:#eaffff;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
+.sparkle{position:fixed;z-index:20;pointer-events:none;color:#a8f4ff;font-size:24px;text-shadow:0 0 12px #61eaff;animation:sparkleFly .95s ease-out forwards}
+@keyframes sparkleFly{from{opacity:1;transform:translateY(0) scale(.5) rotate(0)}to{opacity:0;transform:translateY(-95px) scale(1.5) rotate(150deg)}}
+.question-enter{
+  animation:questionEnter .26s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes questionEnter{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+
+.category-screen{
+  text-align:center;
+  padding:0;
+  max-width:620px;
+  margin:-15px auto 0;
+}
+
+.category-screen h1{
+  font-size:clamp(22px,4vw,28px);
+  margin:5px 0;
+}
+.category-subtitle{color:#b9c9ed;font-size:13px;margin:0 0 25px}
+.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.category-card{position:relative;min-height:125px;padding:18px 12px;border:1px solid rgba(112,234,255,.35);border-radius:19px;background:linear-gradient(145deg,rgba(92,130,205,.16),rgba(255,255,255,.045));color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;transition:.22s;overflow:hidden}
+.category-card:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 0 22px rgba(76,218,255,.25)}
+.category-card .category-icon{display:block;font-size:30px;margin-bottom:8px}
+.category-card.religion{grid-column:1/-1;min-height:145px;border:1px solid rgba(255,198,103,.8);background:linear-gradient(125deg,rgba(116,67,177,.45),rgba(181,104,75,.22),rgba(255,205,110,.12));box-shadow:0 0 22px rgba(255,190,92,.15),inset 0 0 25px rgba(255,205,110,.07)}
+.category-card.religion:before{position:absolute;top:10px;left:12px;padding:4px 10px;border-radius:30px;background:linear-gradient(90deg,#e9a94f,#ffdb8b);color:#352047;font-size:11px}
+.category-card.religion .category-icon{font-size:37px}
+.category-card.religion:hover{border-color:#ffe2a2;box-shadow:0 0 30px rgba(255,190,92,.32)}
+.category-card small{display:block;color:#b9c9ed;font-size:11px;font-weight:500;margin-top:5px}
+.category-actions{display:flex;justify-content:center;margin-top:22px}
+.category-actions .back{margin-top:0}
+.result-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+.result-actions .back{margin-top:0}
+@media(max-width:430px){body{padding:13px 10px}.game{padding:19px 14px;border-radius:22px}.top{gap:8px}.brand{font-size:18px}.top-pill,.sound-toggle{font-size:11px;padding:6px 9px}.answers{gap:9px}.answer{min-height:82px;padding:10px 9px;gap:7px;font-size:12px;border-radius:14px}.number{width:29px;height:29px;flex-basis:29px;border-radius:9px}.category-card{font-size:15px;min-height:112px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+.timer-number{
+  white-space: nowrap;
+  min-width: 85px;
+  flex-shrink: 0;
+  text-align: center;
+}
+.category-card[data-category="arabic"] {
+  grid-column: 1 / -1;
+  min-height: 145px;
+}
+</style>
+</head>
+
+<body>
+<div class="game-positioner" id="gamePositioner">
+<main class="game" id="gameCard">
+
+<div class="top">
+<span class="brand">✦ NOORINO</span>
+<span class="top-pill" id="playerLabel">بازیکن: مهمان</span>
+<span class="top-pill" id="scoreLabel">امتیاز: ۰</span>
+<button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true">🔊 صدا روشن</button>
+</div>
+
+<div class="progress" aria-label="پیشرفت بازی"><div class="progress-fill" id="progressFill"></div></div>
+
+<section class="category-screen" id="categoryScreen">
+<h1>یک موضوع را انتخاب کن</h1>
+<p class="category-subtitle">برای شروع چالش، دسته موردنظرت رو انتخاب کن</p>
+
+<div class="category-grid">
+<button class="category-card religion" data-category="religion">
+<span class="category-icon">📿</span>
+دینی
+<small>چالش دانایی و معارف</small>
+</button>
+
+<button class="category-card" data-category="math">
+<span class="category-icon">📐</span>
+ریاضی فنی
+<small>محاسبات و حل مسئله</small>
+</button>
+
+<button class="category-card" data-category="literature">
+<span class="category-icon">📚</span>
+ادبیات فارسی
+<small>زبان و آرایه‌های ادبی</small>
+</button>
+
+<button class="category-card" data-category="arabic">
+<span class="category-icon">🕌</span>
+عربی
+<small>ترجمه، واژگان و قواعد</small>
+</button>
+</div>
+
+<div class="category-actions">
+<a class="back" href="index.html">بازگشت به صفحه اصلی</a>
+</div>
+</section>
+
+<section id="quiz" class="hidden">
+<div class="timer-row" aria-label="زمان پاسخ‌گویی">
+<div class="timer-track"><div class="timer-fill" id="timerFill"></div></div>
+<div class="timer-number" id="timerNumber">۱۰ ثانیه</div>
+</div>
+<div class="question-label" id="questionNumber">سؤال ۱ از ۱۰</div>
+<h1 id="questionText"></h1>
+<div class="answers" id="answers"></div>
+<div class="feedback" id="feedback" aria-live="polite"></div>
+<div class="next-wrap" id="nextWrap">
+<button class="next" id="nextButton" type="button">سؤال بعدی ←</button>
+</div>
+</section>
+
+<section class="result hidden" id="result">
+<div class="result-icon">🏆</div>
+<h2>به پایان رسید!</h2>
+<p id="resultText"></p>
+<div class="final-score" id="finalScore"></div>
+<div class="result-actions">
+<button class="back" id="replayButton">دور بعدی 🔄</button>
+<button class="back" id="changeCategoryButton">انتخاب موضوع</button>
+<a class="back" href="index.html">صفحه اصلی</a>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+const Q=(question,answers,correct,explanation,difficulty="medium",source="تمرین آموزشی")=>({
+question,answers,correct,explanation,difficulty,source
+});
+
+const questionBanks={
+religion:[
+Q("کدام گزینه از اصول دین است؟",["نماز","روزه","توحید","حج"],2,"توحید یکی از اصول دین است."),
+Q("منظور از توحید چیست؟",["یگانگی خداوند","اعتقاد به چند خدا","انکار پیامبران","تنها انجام عبادت"],0,"توحید یعنی اعتقاد به یگانگی خداوند."),
+Q("کدام گزینه از فروع دین به شمار می‌رود؟",["عدل","نبوت","امامت","نماز"],3,"نماز از فروع دین است."),
+Q("هدف اصلی بعثت پیامبران چیست؟",["افزایش ثروت مردم","هدایت انسان‌ها","ساخت شهرها","آموزش کشاورزی"],1,"پیامبران برای هدایت انسان‌ها و دعوت به راه درست فرستاده شده‌اند."),
+Q("عدل الهی به چه معناست؟",["خداوند به کسی ظلم نمی‌کند","همه انسان‌ها ثروت یکسان دارند","هیچ‌کس اختیار ندارد","همه اتفاق‌ها قابل پیش‌بینی‌اند"],0,"عدل الهی یعنی خداوند عادل است و به هیچ‌کس ظلم نمی‌کند."),
+Q("کدام ویژگی به مفهوم اختیار انسان نزدیک‌تر است؟",["انسان هیچ انتخابی ندارد","انسان در رفتار خود قدرت انتخاب دارد","همه رفتارها اجباری‌اند","نتیجه کارها هیچ ارتباطی با انتخاب ندارد"],1,"اختیار یعنی انسان در محدوده توانایی خود قدرت انتخاب دارد."),
+Q("معاد به کدام باور اشاره دارد؟",["آغاز زندگی زمینی","بازگشت انسان‌ها برای حسابرسی اعمال","پایان تاریخ","تولد دوباره در همین دنیا"],1,"معاد یعنی زنده‌شدن انسان‌ها پس از مرگ و رسیدگی به اعمال."),
+Q("کدام مورد نمونه‌ای از حق‌الناس است؟",["رعایت حق دیگران","تنها عبادت فردی","مطالعه شخصی","روزه مستحبی"],0,"حق‌الناس به حقوقی گفته می‌شود که به دیگران مربوط است."),
+Q("اخلاص در عبادت به چه معناست؟",["انجام کار برای جلب توجه مردم","انجام کار با نیت الهی","انجام کار از روی اجبار","ترک همه مسئولیت‌ها"],1,"اخلاص یعنی نیت انسان در عبادت و کار خیر برای خداوند باشد."),
+Q("کدام گزینه نمونه‌ای از مسئولیت‌پذیری اجتماعی است؟",["بی‌تفاوتی نسبت به دیگران","رعایت حقوق عمومی","نادیده‌گرفتن قانون","انتقال مسئولیت به دیگران"],1,"رعایت حقوق عمومی از نمونه‌های مسئولیت‌پذیری اجتماعی است."),
+Q("نبوت به چه معناست؟",["اعتقاد به فرشتگان","باور به پیامبران الهی","باور به روز قیامت","باور به عدالت اجتماعی"],1,"نبوت یعنی باور به پیامبران الهی و مأموریت آنان."),
+Q("کدام گزینه از آثار توکل به خداست؟",["کنارگذاشتن تلاش","تلاش همراه با اعتماد به خداوند","بی‌توجهی به مسئولیت","انتظار بدون اقدام"],1,"توکل به معنای اعتماد به خدا همراه با تلاش و انجام وظیفه است."),
+Q("در دورهمی شب یلدا، کدام رفتار با آموزه صله رحم هماهنگ‌تر است؟",
+["بی‌توجهی به خویشاوندان","دیدار و احوال‌پرسی از اقوام","قطع ارتباط با خانواده","بی‌احترامی به بزرگ‌ترها"],1,
+"صله رحم یعنی حفظ ارتباط و محبت با خویشاوندان."),
+
+Q("اگر در شب یلدا غذای زیادی تهیه کنیم و بخشی از آن دور ریخته شود، کدام رفتار را انجام داده‌ایم؟",
+["شکرگزاری","امانت‌داری","اسراف","صبر"],2,
+"اسراف یعنی زیاده‌روی و هدر دادن نعمت‌ها."),
+
+Q("اگر در مهمانی شب یلدا دو نفر با هم اختلاف پیدا کنند، کدام رفتار پسندیده‌تر است؟",
+["بیشتر کردن اختلاف","طرفداری بدون دلیل","بی‌احترامی به آن‌ها","تلاش برای آشتی دادن آن‌ها"],3,
+"اصلاح ذات‌البین و آشتی دادن افراد از رفتارهای پسندیده است."),
+
+Q("هنگام استفاده از نعمت‌های خداوند در شب یلدا، چه کاری شایسته‌تر است؟",
+["شکرگزاری از خداوند","فخرفروشی","ناسپاسی","اسراف"],0,
+"شکرگزاری یعنی قدردانی از نعمت‌های خداوند."),
+
+Q("اگر خانواده‌ای توانایی تهیه خوراکی شب یلدا را نداشته باشد، چه کاری بهتر است؟",
+["نادیده گرفتن آن‌ها","کمک و تقسیم نعمت‌ها با آن‌ها","سرزنش کردنشان","بی‌تفاوت ماندن"],1,
+"کمک به نیازمندان و انفاق از ارزش‌های اخلاقی اسلام است."),
+
+Q("احترام به پدربزرگ و مادربزرگ در دورهمی شب یلدا نشانه چیست؟",
+["غرور","خودخواهی","احترام به بزرگ‌ترها","رقابت"],2,
+"احترام به بزرگ‌ترها از رفتارهای پسندیده اخلاقی است."),
+
+Q("اگر در جمع خانوادگی درباره فردی که حضور ندارد بدگویی کنیم، مرتکب چه گناهی شده‌ایم؟",
+["شکرگزاری","صله رحم","امانت‌داری","غیبت"],3,
+"غیبت یعنی پشت سر فردی عیب او را بیان کنیم."),
+
+Q("شب یلدا از نظر فرهنگی چه جایگاهی دارد؟",
+["یک سنت فرهنگی و ایرانی است","یکی از اصول دین است","یکی از نمازهای واجب است","یکی از فروع دین است"],0,
+"شب یلدا یک سنت فرهنگی ایرانی است و از واجبات دینی به شمار نمی‌رود."),
+
+Q("کدام رفتار در مهمانی شب یلدا با اخلاق اسلامی سازگارتر است؟",
+["مسخره کردن دیگران","مهربانی و خوش‌رفتاری","فخرفروشی","تحقیر دیگران"],1,
+"خوش‌رفتاری و احترام به دیگران از ارزش‌های اخلاقی اسلام است."),
+
+Q("اگر در شب یلدا خوراکی‌ها و امکانات خود را با دیگران تقسیم کنیم، کدام صفت اخلاقی را نشان داده‌ایم؟",
+["حسادت","خودخواهی","ایثار و بخشندگی","غرور"],2,
+"ایثار یعنی دیگران را بر خود مقدم دانستن و بخشندگی یعنی کمک و انفاق.")
+],
+
+math: [
+Q("اگر ۲x=۱۴ باشد، x چند است؟", ["۵", "۶", "۷", "۸"], 2, "با تقسیم دو طرف بر ۲، x برابر ۷ است.", "easy"),
+Q("حاصل ۳² کدام است؟", ["۶", "۹", "۱۲", "۲۷"], 1, "۳ به توان ۲ برابر ۹ است.", "easy"),
+Q("ریشه دوم ۸۱ کدام است؟", ["۷", "۸", "۹", "۱۰"], 2, "۹ ضربدر ۹ برابر ۸۱ است.", "easy"),
+Q("اگر x+۵=۱۲ باشد، x چند است؟", ["۵", "۶", "۷", "۸"], 2, "۵ را از ۱۲ کم می‌کنیم.", "easy"),
+Q("حاصل ۲³ کدام است؟", ["۶", "۸", "۹", "۱۲"], 1, "۲ به توان ۳ برابر ۸ است.", "easy"),
+Q("عدد ۲۵ چند درصدِ ۱۰۰ است؟", ["۱۵٪", "۲۰٪", "۲۵٪", "۵۰٪"], 2, "۲۵ از ۱۰۰ یعنی ۲۵ درصد.", "easy"),
+Q("حاصل ۱۵+۲۷ کدام است؟", ["۳۲", "۴۲", "۴۴", "۴۵"], 1, "۱۵ به‌علاوه ۲۷ برابر ۴۲ است.", "easy"),
+Q("اگر ۵x=۴۰ باشد، x چند است؟", ["۶", "۷", "۸", "۹"], 2, "۴۰ تقسیم بر ۵ برابر ۸ است.", "easy"),
+Q("کدام عدد اول است؟", ["۹", "۱۵", "۱۷", "۲۱"], 2, "۱۷ فقط بر ۱ و خودش بخش‌پذیر است.", "easy"),
+Q("حاصل ۱۰² کدام است؟", ["۲۰", "۱۰۰", "۱۰۰۰", "۱۰٬۰۰۰"], 1, "۱۰ به توان ۲ برابر ۱۰۰ است.", "easy"),
+Q("اگر f(x)=۲x+۳ باشد، f(۲) چند است؟", ["۵", "۶", "۷", "۸"], 2, "به‌جای x عدد ۲ می‌گذاریم: ۴+۳=۷.", "medium"),
+Q("ریشه‌های معادله x²−۹=۰ کدام‌اند؟", ["۳ و ۹", "۳ و منفی ۳", "۹ و منفی ۹", "فقط ۳"], 1, "ریشه‌ها ۳ و منفی ۳ هستند.", "medium"),
+Q("مقدار sin ۳۰ درجه چقدر است؟", ["۰", "۱/۲", "√۲/۲", "۱"], 1, "سینوس ۳۰ درجه برابر یک‌دوم است.", "medium"),
+Q("مقدار cos ۶۰ درجه چقدر است؟", ["۰", "۱/۲", "√۳/۲", "۱"], 1, "کسینوس ۶۰ درجه برابر یک‌دوم است.", "medium"),
+Q("مقدار tan ۴۵ درجه چقدر است؟", ["۰", "۱/۲", "۱", "√۳"], 2, "تانژانت ۴۵ درجه برابر ۱ است.", "medium"),
+Q("حاصل log₂(۸) کدام است؟", ["۲", "۳", "۴", "۸"], 1, "۲ به توان ۳ برابر ۸ است.", "medium"),
+Q("اگر f(x)=۳x−۱ باشد، f(۰) چند است؟", ["−۳", "−۱", "۰", "۱"], 1, "با قرار دادن صفر، مقدار تابع منفی یک می‌شود.", "medium"),
+Q("شیب خط y=۴x+۲ چند است؟", ["۲", "۴", "۶", "−۴"], 1, "ضریب x شیب خط است.", "medium"),
+Q("مجموع زاویه‌های داخلی مثلث چند درجه است؟", ["۹۰", "۱۸۰", "۲۷۰", "۳۶۰"], 1, "مجموع زاویه‌های داخلی هر مثلث ۱۸۰ درجه است.", "easy"),
+Q("اگر x²=۴۹ باشد، x چه مقادیری دارد؟", ["فقط ۷", "فقط −۷", "۷ و −۷", "۱۴ و −۱۴"], 2, "هم ۷ و هم منفی ۷ مربعشان ۴۹ است.", "medium"),
+Q("حاصل ۲⁰ کدام است؟", ["۰", "۱", "۲", "تعریف‌نشده"], 1, "هر عدد ناصفر به توان صفر برابر ۱ است.", "medium"),
+Q("حاصل ۲⁻¹ کدام است؟", ["−۲", "۲", "۱/۲", "−۱/۲"], 2, "توان منفی یعنی معکوس؛ پس یک‌دوم.", "medium"),
+Q("کدام عدد بزرگ‌تر است؟", ["۰٫۷", "۰٫۰۷", "۰٫۷۰۱", "۰٫۶۹"], 2, "۰٫۷۰۱ از بقیه بزرگ‌تر است.", "medium"),
+Q("اگر ۳x−۶=۰ باشد، x چند است؟", ["۱", "۲", "۳", "۴"], 1, "۳x برابر ۶ است؛ پس x برابر ۲ می‌شود.", "easy"),
+Q("حاصل (−۳)² کدام است؟", ["−۹", "−۶", "۶", "۹"], 3, "منفی ۳ به توان ۲ برابر مثبت ۹ است.", "medium"),
+Q("حاصل −۳² کدام است؟", ["−۹", "۹", "−۶", "۶"], 0, "توان قبل از علامت منفی محاسبه می‌شود.", "hard"),
+Q("اگر دو زاویه مکمل باشند، مجموعشان چند درجه است؟", ["۹۰", "۱۸۰", "۲۷۰", "۳۶۰"], 1, "زاویه‌های مکمل مجموعاً ۱۸۰ درجه‌اند.", "easy"),
+Q("اگر دو زاویه متمم باشند، مجموعشان چند درجه است؟", ["۴۵", "۹۰", "۱۸۰", "۳۶۰"], 1, "زاویه‌های متمم مجموعاً ۹۰ درجه‌اند.", "easy"),
+Q("کدام عبارت با ۲x+۲x برابر است؟", ["۲x²", "۴x", "۴x²", "۲x"], 1, "جمله‌های هم‌نوع را جمع می‌کنیم.", "medium"),
+Q("حاصل ۳a×۲a کدام است؟", ["۵a", "۶a", "۵a²", "۶a²"], 3, "۳×۲ برابر ۶ و a×a برابر a² است.", "medium"),
+Q("نقطه تقاطع محورهای مختصات چیست؟", ["(۱،۱)", "(۰،۱)", "(۱،۰)", "(۰،۰)"], 3, "دو محور در مبدأ مختصات همدیگر را قطع می‌کنند.", "easy"),
+Q("نقطه (۳،۰) روی کدام محور قرار دارد؟", ["محور x", "محور y", "هر دو", "هیچ‌کدام"], 0, "وقتی مؤلفه دوم صفر باشد، نقطه روی محور x است.", "medium"),
+Q("در معادله y=−۲x+۵ شیب چند است؟", ["۵", "۲", "−۲", "−۵"], 2, "ضریب x برابر منفی ۲ است.", "medium"),
+Q("اگر شیب یک خط صفر باشد، خط چگونه است؟", ["عمودی", "افقی", "مورب", "منحنی"], 1, "خط با شیب صفر افقی است.", "medium"),
+Q("تابع خطی معمولاً چه درجه‌ای دارد؟", ["صفر", "یک", "دو", "سه"], 1, "در تابع خطی بیشترین توان x برابر یک است.", "medium"),
+Q("نمودار تابع y=x² چه شکلی است؟", ["خط راست", "دایره", "سهمی", "مثلث"], 2, "نمودار تابع درجه دوم سهمی است.", "easy"),
+Q("اگر f(x)=x² باشد، f(۳) چند است؟", ["۶", "۸", "۹", "۱۲"], 2, "۳ به توان ۲ برابر ۹ است.", "easy"),
+Q("دامنه تابع یعنی چه؟", ["مجموع خروجی‌ها", "مجموع ورودی‌های مجاز", "شیب نمودار", "نقطه اوج"], 1, "دامنه مجموعه ورودی‌های مجاز تابع است.", "medium"),
+Q("برد تابع به چه معناست؟", ["ورودی‌های مجاز", "خروجی‌های تابع", "ضریب x", "نقطه تقاطع"], 1, "برد مجموعه خروجی‌های تابع است.", "medium"),
+Q("اگر f(x)=x+۴ باشد، f(−۴) چند است؟", ["−۸", "−۴", "۰", "۴"], 2, "منفی ۴ به‌علاوه ۴ برابر صفر است.", "medium"),
+Q("حاصل log₁₀(۱۰۰) کدام است؟", ["۱", "۲", "۱۰", "۱۰۰"], 1, "۱۰ به توان ۲ برابر ۱۰۰ است.", "medium"),
+Q("حاصل log₃(۲۷) کدام است؟", ["۲", "۳", "۶", "۹"], 1, "۳ به توان ۳ برابر ۲۷ است.", "medium"),
+Q("اگر log₂(x)=۴ باشد، x چند است؟", ["۸", "۱۲", "۱۶", "۳۲"], 2, "۲ به توان ۴ برابر ۱۶ است.", "medium"),
+Q("لگاریتم عدد ۱ در هر پایه مجاز چند است؟", ["۰", "۱", "پایه", "تعریف‌نشده"], 0, "هر عدد مجاز به توان صفر برابر ۱ است.", "hard"),
+Q("پایه لگاریتم نمی‌تواند کدام باشد؟", ["۲", "۳", "۱", "۱۰"], 2, "پایه لگاریتم باید مثبت و نابرابر با ۱ باشد.", "hard"),
+Q("حاصل √۴۹ کدام است؟", ["۶", "۷", "۸", "۹"], 1, "ریشه دوم اصلی ۴۹ برابر ۷ است.", "easy"),
+Q("حاصل √(۱۶×۴) کدام است؟", ["۴", "۶", "۸", "۱۲"], 2, "ریشه دوم ۶۴ برابر ۸ است.", "medium"),
+Q("کدام عدد گنگ است؟", ["۱/۲", "√۲", "۰٫۵", "۳"], 1, "√۲ عددی گنگ است.", "medium"),
+Q("کدام عدد گویاست؟", ["√۳", "π", "۵/۲", "√۵"], 2, "۵/۲ نسبت دو عدد صحیح است.", "medium"),
+Q("عدد π تقریباً برابر کدام است؟", ["۲٫۱۴", "۳٫۱۴", "۳٫۴۱", "۴٫۱۳"], 1, "مقدار تقریبی پی ۳٫۱۴ است.", "easy"),
+Q("میانه داده‌های ۲، ۵ و ۸ کدام است؟", ["۲", "۵", "۸", "۱۵"], 1, "عدد وسط، میانه است.", "easy"),
+Q("میانگین ۲، ۴ و ۶ چند است؟", ["۳", "۴", "۵", "۶"], 1, "مجموع ۱۲ تقسیم بر ۳ برابر ۴ است.", "easy"),
+Q("نما در آمار به چه معناست؟", ["بزرگ‌ترین عدد", "کوچک‌ترین عدد", "پرتکرارترین عدد", "عدد وسط"], 2, "نما مقداری است که بیشترین تکرار را دارد.", "medium"),
+Q("دامنه تغییرات داده‌ها چگونه محاسبه می‌شود؟", ["جمع بزرگ‌ترین و کوچک‌ترین", "تفاضل بزرگ‌ترین و کوچک‌ترین", "تقسیم مجموع بر تعداد", "ضرب داده‌ها"], 1, "دامنه برابر بزرگ‌ترین منهای کوچک‌ترین داده است.", "medium"),
+Q("میانه داده‌های ۱، ۳، ۵، ۷ و ۹ کدام است؟", ["۳", "۵", "۷", "۹"], 1, "عدد وسط مجموعه ۵ است.", "easy"),
+Q("اگر همه داده‌ها برابر باشند، انحراف معیار چقدر است؟", ["صفر", "یک", "منفی یک", "نامحدود"], 0, "چون هیچ پراکندگی وجود ندارد، انحراف معیار صفر است.", "hard"),
+Q("احتمال یک رویداد قطعی چقدر است؟", ["۰", "۱/۲", "۱", "۲"], 2, "احتمال رویداد قطعی برابر ۱ است.", "medium"),
+Q("احتمال یک رویداد غیرممکن چقدر است؟", ["۰", "۱/۴", "۱/۲", "۱"], 0, "احتمال رویداد غیرممکن صفر است.", "medium"),
+Q("در پرتاب سکه سالم، احتمال شیر آمدن چقدر است؟", ["۱/۴", "۱/۳", "۱/۲", "۱"], 2, "دو حالت هم‌احتمال وجود دارد.", "easy"),
+Q("در پرتاب تاس سالم، احتمال آمدن عدد ۷ چقدر است؟", ["۰", "۱/۶", "۱/۲", "۱"], 0, "تاس معمولی عدد ۷ ندارد.", "easy"),
+Q("مجموع ریشه‌های x²−۵x+۶=۰ چند است؟", ["۲", "۳", "۵", "۶"], 2, "مجموع ریشه‌ها برابر ۵ است.", "hard"),
+Q("حاصل‌ضرب ریشه‌های x²−۵x+۶=۰ چند است؟", ["۲", "۳", "۵", "۶"], 3, "حاصل‌ضرب ریشه‌ها برابر ۶ است.", "hard"),
+Q("معادله x²+۱=۰ در اعداد حقیقی چند ریشه دارد؟", ["صفر", "یک", "دو", "بی‌نهایت"], 0, "مربع عدد حقیقی نمی‌تواند منفی یک شود.", "hard"),
+Q("اگر دلتا بزرگ‌تر از صفر باشد، معادله درجه دوم چند ریشه حقیقی دارد؟", ["صفر", "یک", "دو", "بی‌نهایت"], 2, "دلتا مثبت یعنی دو ریشه حقیقی متمایز.", "hard"),
+Q("اگر دلتا صفر باشد، معادله درجه دوم چند ریشه حقیقی دارد؟", ["صفر", "یک مضاعف", "دو متمایز", "بی‌نهایت"], 1, "دلتا صفر یعنی یک ریشه مضاعف.", "hard"),
+Q("ضریب x² در عبارت ۳x²−۲x+۱ کدام است؟", ["۱", "۲", "۳", "−۲"], 2, "ضریب جمله درجه دوم ۳ است.", "easy"),
+Q("در عبارت x²−۷x+۱۰، جمله ثابت کدام است؟", ["۱", "۷", "۱۰", "−۷"], 2, "جمله ثابت ۱۰ است.", "easy"),
+Q("حاصل (x+۲)(x−۲) کدام است؟", ["x²+۴", "x²−۴", "x²−۲", "x²+۲"], 1, "این اتحاد مزدوج است: x²−۴.", "hard"),
+Q("اتحاد مربع مجموع کدام است؟", ["a²−۲ab+b²", "a²+b²", "a²+۲ab+b²", "a²−b²"], 2, "مربع مجموع برابر a²+۲ab+b² است.", "medium"),
+Q("حاصل (a+b)(a−b) کدام است؟", ["a²+b²", "a²−b²", "a²−۲ab+b²", "۲ab"], 1, "اتحاد مزدوج برابر تفاضل دو مربع است.", "medium"),
+Q("اگر ۲۰٪ عددی برابر ۱۰ باشد، آن عدد چند است؟", ["۲۰", "۴۰", "۵۰", "۱۰۰"], 2, "یک‌پنجم عدد برابر ۱۰ است؛ پس عدد ۵۰ است.", "medium"),
+Q("۳۰٪ عدد ۲۰۰ چند است؟", ["۳۰", "۴۰", "۶۰", "۸۰"], 2, "۳۰ درصد ۲۰۰ برابر ۶۰ است.", "medium"),
+Q("نسبت ۶ به ۹ در ساده‌ترین حالت چیست؟", ["۱ به ۲", "۲ به ۳", "۳ به ۴", "۳ به ۲"], 1, "هر دو عدد را بر ۳ تقسیم می‌کنیم.", "easy"),
+Q("اگر نسبت دو عدد ۲ به ۳ باشد، کدام بزرگ‌تر است؟", ["عدد اول", "عدد دوم", "برابرند", "مشخص نیست"], 1, "در نسبت ۲ به ۳، عدد دوم بزرگ‌تر است.", "easy"),
+Q("اگر قیمت کالایی ۱۰۰ هزار تومان باشد و ۱۰٪ تخفیف بخورد، قیمت نهایی چقدر است؟", ["۸۰ هزار", "۹۰ هزار", "۹۵ هزار", "۱۱۰ هزار"], 1, "ده درصد تخفیف یعنی ۱۰ هزار تومان کاهش.", "medium"),
+Q("اگر عددی ۲ برابر شود و سپس نصف شود، چه تغییری می‌کند؟", ["دو برابر", "نصف", "بدون تغییر", "چهار برابر"], 2, "دو برابر کردن و نصف کردن اثر هم را خنثی می‌کنند.", "medium"),
+Q("کدام کسر بزرگ‌تر است؟", ["۱/۲", "۱/۳", "۱/۴", "۱/۵"], 0, "در صورت برابر، مخرج کوچک‌تر کسر بزرگ‌تری می‌دهد.", "medium"),
+Q("کدام عدد بین ۰٫۴ و ۰٫۶ قرار دارد؟", ["۰٫۳", "۰٫۵", "۰٫۷", "۰٫۸"], 1, "۰٫۵ بین ۰٫۴ و ۰٫۶ است.", "easy"),
+Q("اگر x عددی مثبت باشد، مقدار |−x| چیست؟", ["−x", "x", "۰", "۲x"], 1, "قدر مطلق عدد منفی، قرینه مثبت آن است.", "hard"),
+Q("حاصل |−۱۲| کدام است؟", ["−۱۲", "۰", "۱۲", "۲۴"], 2, "قدر مطلق فاصله از صفر است و منفی نمی‌شود.", "easy"),
+Q("مقدار cos ۰ درجه چقدر است؟", ["۰", "۱/۲", "۱", "−۱"], 2, "کسینوس صفر درجه برابر ۱ است.", "medium"),
+Q("مقدار sin ۹۰ درجه چقدر است؟", ["۰", "۱/۲", "√۲/۲", "۱"], 3, "سینوس ۹۰ درجه برابر ۱ است.", "medium"),
+Q("مقدار cos ۱۸۰ درجه چقدر است؟", ["−۱", "۰", "۱/۲", "۱"], 0, "کسینوس ۱۸۰ درجه برابر منفی یک است.", "hard"),
+Q("مقدار sin ۰ درجه چقدر است؟", ["−۱", "۰", "۱/۲", "۱"], 1, "سینوس صفر درجه برابر صفر است.", "medium"),
+Q("در مثلث قائم‌الزاویه، وتر کدام ضلع است؟", ["ضلع روبه‌روی زاویه ۹۰ درجه", "کوتاه‌ترین ضلع", "ضلع مجاور زاویه تند", "هر ضلع دلخواه"], 0, "وتر روبه‌روی زاویه قائمه قرار دارد.", "medium"),
+Q("نسبت سینوس یک زاویه در مثلث قائم‌الزاویه چیست؟", ["مجاور به وتر", "مقابل به وتر", "مقابل به مجاور", "وتر به مقابل"], 1, "سینوس برابر ضلع مقابل تقسیم بر وتر است.", "medium"),
+Q("نسبت کسینوس یک زاویه چیست؟", ["مقابل به وتر", "مجاور به وتر", "مقابل به مجاور", "وتر به مجاور"], 1, "کسینوس برابر ضلع مجاور تقسیم بر وتر است.", "medium"),
+Q("مقدار tan ۰ درجه چقدر است؟", ["۰", "۱", "تعریف‌نشده", "−۱"], 0, "تانژانت صفر درجه برابر صفر است.", "hard"),
+Q("در مثلث قائم‌الزاویه، اگر دو زاویه تند باشند، مجموعشان چند درجه است؟", ["۴۵", "۶۰", "۹۰", "۱۸۰"], 2, "دو زاویه تند مجموعاً ۹۰ درجه‌اند.", "hard"),
+Q("بزرگ‌ترین زاویه یک مثلث قائم‌الزاویه چند درجه است؟", ["۴۵", "۶۰", "۹۰", "۱۸۰"], 2, "زاویه قائمه ۹۰ درجه است.", "easy"),
+Q("اگر x>۳ باشد، کدام گزینه حتماً درست است؟", ["x>۲", "x<۲", "x=۳", "x<۳"], 0, "هر عدد بزرگ‌تر از ۳، بزرگ‌تر از ۲ هم هست.", "medium"),
+Q("اگر x<−۲ باشد، کدام گزینه درست است؟", ["x>۰", "x<−۱", "x>−۱", "x=۰"], 1, "هر عدد کوچک‌تر از منفی ۲، کوچک‌تر از منفی ۱ است.", "hard"),
+Q("با ضرب نامعادله در عدد منفی، جهت نامعادله چه می‌شود؟", ["ثابت می‌ماند", "برعکس می‌شود", "حذف می‌شود", "دو برابر می‌شود"], 1, "در ضرب یا تقسیم بر عدد منفی، جهت نامعادله برعکس می‌شود.", "hard"),
+Q("اگر x−۴<۰ باشد، کدام درست است؟", ["x<۴", "x>۴", "x<۰", "x=۴"], 0, "با افزودن ۴ به دو طرف، x<۴ می‌شود.", "medium"),
+Q("حاصل ۲(x+۳) کدام است؟", ["۲x+۳", "۲x+۶", "x+۶", "۲x−۶"], 1, "عدد ۲ در هر دو جمله داخل پرانتز ضرب می‌شود.", "medium"),
+Q("کدام عبارت با ۳(x−۲) برابر است؟", ["۳x−۲", "۳x−۶", "x−۶", "۳x+۶"], 1, "۳ در x و منفی ۲ ضرب می‌شود.", "medium"),
+Q("حاصل ۵²−۴² کدام است؟", ["۷", "۹", "۱۱", "۲۱"], 1, "۲۵ منهای ۱۶ برابر ۹ است.", "medium"),
+Q("حاصل ۳×(۴+۲) کدام است؟", ["۱۴", "۱۸", "۲۰", "۲۴"], 1, "ابتدا پرانتز برابر ۶ و سپس حاصل ۱۸ است.", "easy"),
+Q("کدام گزینه یک چندجمله‌ای درجه دوم است؟", ["۲x+۱", "x²+۳x+۲", "۵", "۱/x"], 1, "بیشترین توان x در این عبارت ۲ است.", "medium"),
+Q("در عبارت ۴x³+۲x−۱، درجه چندجمله‌ای چند است؟", ["۱", "۲", "۳", "۴"], 2, "بیشترین توان متغیر ۳ است.", "medium")
+],
+
+literature:[
+Q("کدام گزینه مترادف واژه «خِرَد» است؟",["دانایی","نادانی","شتاب","اندوه"],0,"خرد به معنای عقل و دانایی است."),
+Q("در عبارت «دریای علم»، چه آرایه‌ای دیده می‌شود؟",["تشبیه","استعاره","تضاد","واج‌آرایی"],1,"علم به دریا مانند شده، بدون آنکه ادات تشبیه بیاید؛ استعاره است."),
+Q("کدام گزینه متضاد واژه «فروتن» است؟",["متواضع","خاکی","متکبر","آرام"],2,"متکبر نقطه مقابل فروتن است."),
+Q("سراینده شاهنامه کیست؟",["سعدی","حافظ","فردوسی","مولوی"],2,"شاهنامه اثر حکیم ابوالقاسم فردوسی است."),
+Q("کدام گزینه یک ترکیب وصفی است؟",["کتابِ علی","هوای پاک","درِ خانه","دفترِ دانش‌آموز"],1,"در ترکیب وصفی، یک واژه صفت واژه دیگر است؛ هوای پاک."),
+Q("در عبارت «شب و روز تلاش کرد»، کدام آرایه دیده می‌شود؟",["تضاد","تشبیه","کنایه","اغراق"],0,"شب و روز دو مفهوم مخالف‌اند و آرایه تضاد ساخته‌اند."),
+Q("کدام گزینه از آثار سعدی است؟",["بوستان","شاهنامه","منطق‌الطیر","مثنوی معنوی"],0,"بوستان یکی از آثار مشهور سعدی است."),
+Q("معنی واژه «مغموم» چیست؟",["شادمان","اندوهگین","خشمگین","شتابان"],1,"مغموم به معنای غمگین و اندوهگین است."),
+Q("در عبارت «ابر می‌گرید»، کدام آرایه به کار رفته است؟",["تشخیص","تضاد","سجع","تلمیح"],0,"گریستن ویژگی انسان است که به ابر نسبت داده شده؛ تشخیص است."),
+Q("کدام گزینه جمله مرکب است؟",["باران بارید.","دانش‌آموز آمد.","وقتی باران بارید، به خانه رفتیم.","هوا سرد است."],2,"این جمله از دو بخش وابسته و مستقل تشکیل شده است."),
+Q("قافیه در شعر چه نقشی دارد؟",["ایجاد هماهنگی آوایی در پایان مصراع‌ها","تعیین تعداد بندها","مشخص‌کردن موضوع شعر","تعیین زمان سرایش"],0,"قافیه باعث هماهنگی آوایی در پایان مصراع‌ها می‌شود."),
+Q("کدام گزینه کنایه است؟",["دست روی دست گذاشتن","گل سرخ","آسمان آبی","کتاب بزرگ"],0,"دست روی دست گذاشتن کنایه از بیکار ماندن است.")
+],
+
+arabic:[
+Q("معنی «مَدرَسَة» چیست؟",["بیمارستان","مدرسه","خانه","بازار"],1,"مَدرَسَة به معنای مدرسه است."),
+Q("معنی «کَتَبَ» کدام است؟",["نوشت","خواند","رفت","نشست"],0,"کَتَبَ فعل ماضی و به معنای نوشت است."),
+Q("جمع مکسر «کِتاب» کدام است؟",["کاتِب","مَکتَب","کُتُب","مَکتوب"],2,"جمع مکسر کتاب، کُتُب است."),
+Q("معنی «هٰذا» چیست؟",["این (مذکر)","آن (مؤنث)","آن‌ها","ما"],0,"هٰذا اسم اشاره برای مفرد مذکر نزدیک است."),
+Q("کدام گزینه ضمیر جمع متکلم است؟",["أنا","أنتَ","نَحنُ","هُوَ"],2,"نَحنُ به معنای ما است."),
+Q("معنی «ذَهَبَ الطّالِبُ إلی المَدرَسَةِ» چیست؟",["دانش‌آموز از مدرسه آمد","دانش‌آموز به مدرسه رفت","معلم به خانه رفت","دانش‌آموز درس خواند"],1,"ذَهَبَ یعنی رفت و إلی به معنای به است."),
+Q("مؤنث واژه «مُعَلِّم» کدام است؟",["مُعَلِّمون","مُعَلِّمَة","مُعَلَّمان","عُلَماء"],1,"مؤنث مُعَلِّم، مُعَلِّمَة است."),
+Q("معنی «جَمیل» چیست؟",["زیبا","بزرگ","دور","سریع"],0,"جَمیل به معنای زیبا و نیکو است."),
+Q("در جمله «الطّالِبُ مُجتَهِدٌ»، کدام واژه مبتداست؟",["الطّالِبُ","مُجتَهِدٌ","هر دو","هیچ‌کدام"],0,"در جمله اسمیه، الطّالِبُ مبتدا و مُجتَهِدٌ خبر است."),
+Q("معنی «لا تَکذِبْ» چیست؟",["دروغ نگو","راست بگو","نمی‌نویسد","دروغ گفت"],0,"لا نهی همراه فعل مضارع مجزوم، مفهوم نهی می‌دهد."),
+Q("کدام گزینه فعل مضارع است؟",["ذَهَبَ","یَکتُبُ","کِتاب","مَدرَسَة"],1,"یَکتُبُ فعل مضارع و به معنای می‌نویسد است."),
+Q("معنی «البَیتُ کَبیرٌ» چیست؟",["خانه کوچک است","خانه بزرگ است","مدرسه بزرگ است","خانه زیبا بود"],1,"البَیتُ یعنی خانه و کَبیرٌ یعنی بزرگ.")
+]
+};
+
+/* تنظیمات و ذخیره */
+const $=id=>document.getElementById(id);
+const playerName=localStorage.getItem("noorinoPlayerName")||"مهمان";
+const storageKey="noorinoProgress_v2_"+encodeURIComponent(playerName);
+const API_URL="";
+const accessToken=localStorage.getItem("noorinoAccessToken");
+let cloudSyncReady=Promise.resolve();
+
+let savedProgress={};
+try{savedProgress=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
+
+let totalXP=Number.isInteger(savedProgress.totalXP)?savedProgress.totalXP:0;
+
+/* امتیازهای جداگانه هر درس */
+const subjectNames=["religion","math","literature","arabic"];
+
+let subjectXP={
+religion:0,
+math:0,
+literature:0,
+arabic:0,
+...(savedProgress.subjectXP&&typeof savedProgress.subjectXP==="object"?savedProgress.subjectXP:{})
+};
+
+subjectNames.forEach(subject=>{
+subjectXP[subject]=Math.max(0,Number(subjectXP[subject])||0);
+});
+
+let usedByCategory=savedProgress.usedByCategory||{};
+let activeCategory=null;
+let questions=[];
+let roundQuestions=[];
+let currentBatch=[];
+let currentQuestion=0;
+let score=0;
+let answered=false;
+let lastSelected=null;
+let lastTimedOut=false;
+
+let soundEnabled=true;
+let audioContext=null;
+let initialTop=null;
+let timeLeft=10;
+let timerInterval=null;
+let timerStartedAt=0;
+let lastDisplayedSecond=10;
+let audioWasUnlocked=false;
+let audioUnlockPromise=null;
+let clockTickPhase=0;
+let clockTickSources=new Set();
+
+const timerFill=$("timerFill");
+const timerNumber=$("timerNumber");
+const playerLabel=$("playerLabel");
+const scoreLabel=$("scoreLabel");
+const questionNumber=$("questionNumber");
+const questionText=$("questionText");
+const answersBox=$("answers");
+const feedback=$("feedback");
+const progressFill=$("progressFill");
+const nextWrap=$("nextWrap");
+const nextButton=$("nextButton");
+const soundToggle=$("soundToggle");
+const gamePositioner=$("gamePositioner");
+const gameCard=$("gameCard");
+
+function toPersianNumber(value){
+return String(value).replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
+}
+function getLevel(){return Math.floor(totalXP/10)+1}
+function getLevelXP(){return totalXP%10}
+
+function updatePlayerInfo(){
+playerLabel.textContent="بازیکن: "+playerName+" | لول: "+toPersianNumber(getLevel())+" | XP: "+toPersianNumber(getLevelXP())+"/۱۰";
+}
+
+function updateRoundProgress(){
+const total=roundQuestions.length||10;
+const completed=answered?currentQuestion+1:currentQuestion;
+progressFill.style.width=(Math.min(total,Math.max(0,completed))/total*100)+"%";
+}
+
+function saveProgress(){
+localStorage.setItem(storageKey,JSON.stringify({
+totalXP,
+subjectXP,
+usedByCategory,
+activeCategory,
+currentQuestion,
+score,
+answered,
+lastSelected,
+lastTimedOut
+}));
+}
+
+async function syncProgressToServer(waitForReady=true){
+if(!accessToken||playerName==="مهمان")return;
+
+try{
+if(waitForReady)await cloudSyncReady;
+const response=await fetch(API_URL+"/api/progress",{
+method:"PUT",
+headers:{
+"Content-Type":"application/json",
+"Authorization":"Bearer "+accessToken
+},
+body:JSON.stringify({totalXP,subjectXP})
+});
+
+if(!response.ok){
+const result=await response.json().catch(()=>({}));
+throw new Error(result.error||"ذخیره امتیاز در سرور انجام نشد.");
+}
+}catch(error){
+console.warn("Noorino cloud save:",error.message);
+}
+}
+
+async function loadCloudProgress(){
+if(!accessToken||playerName==="مهمان")return;
+
+try{
+const response=await fetch(API_URL+"/api/progress",{
+method:"GET",
+headers:{"Authorization":"Bearer "+accessToken}
+});
+
+if(!response.ok){
+const result=await response.json().catch(()=>({}));
+throw new Error(result.error||"دریافت امتیاز از سرور انجام نشد.");
+}
+
+const remote=await response.json();
+const localTotal=totalXP;
+const localSubjects={...subjectXP};
+
+totalXP=Math.max(totalXP,Number(remote.totalXP)||0);
+for(const subject of subjectNames){
+subjectXP[subject]=Math.max(
+Number(subjectXP[subject])||0,
+Number(remote.subjectXP?.[subject])||0
+);
+}
+
+saveProgress();
+updatePlayerInfo();
+
+const localWasAhead=localTotal>Number(remote.totalXP||0)||subjectNames.some(
+subject=>localSubjects[subject]>(Number(remote.subjectXP?.[subject])||0)
+);
+if(localWasAhead)await syncProgressToServer(false);
+}catch(error){
+console.warn("Noorino cloud load:",error.message);
+}
+}
+
+function shuffle(array){
+const result=[...array];
+for(let i=result.length-1;i>0;i--){
+const j=Math.floor(Math.random()*(i+1));
+[result[i],result[j]]=[result[j],result[i]];
+}
+return result;
+}
+
+function createNewBatch(){
+const used=usedByCategory[activeCategory]||[];
+let available=questions.map((_,i)=>i).filter(i=>!used.includes(i));
+
+if(available.length<10){
+usedByCategory[activeCategory]=[];
+available=questions.map((_,i)=>i);
+}
+
+const level=getLevel();
+let target;
+
+if(level<=2)target=["easy","easy","easy","easy","easy","easy","easy","medium","medium","medium"];
+else if(level<=4)target=["easy","easy","easy","easy","medium","medium","medium","medium","medium","hard"];
+else if(level<=6)target=["easy","medium","medium","medium","medium","medium","medium","hard","hard","hard"];
+else if(level<=8)target=["medium","medium","medium","medium","hard","hard","hard","hard","hard","hard"];
+else target=["medium","medium","hard","hard","hard","hard","hard","hard","hard","hard"];
+
+let chosen=[];
+for(const difficulty of target){
+const candidates=available.filter(id=>questions[id].difficulty===difficulty);
+if(candidates.length){
+const picked=candidates[Math.floor(Math.random()*candidates.length)];
+chosen.push(picked);
+available=available.filter(id=>id!==picked);
+}
+}
+
+while(chosen.length<10&&available.length){
+const index=Math.floor(Math.random()*available.length);
+chosen.push(available.splice(index,1)[0]);
+}
+
+usedByCategory[activeCategory]=[...(usedByCategory[activeCategory]||[]),...chosen];
+currentBatch=shuffle(chosen);
+roundQuestions=currentBatch.map(id=>questions[id]);
+saveProgress();
+}
+
+function setInitialCardPosition(){
+gamePositioner.style.marginTop="0px";
+const cardHeight=gameCard.getBoundingClientRect().height;
+const availableHeight=window.innerHeight-parseFloat(getComputedStyle(document.body).paddingTop)-parseFloat(getComputedStyle(document.body).paddingBottom);
+initialTop=Math.max(0,(availableHeight-cardHeight)/2);
+gamePositioner.style.marginTop=initialTop+"px";
+}
+
+async function unlockAudio(){
+if(audioWasUnlocked&&audioContext?.state==="running")return true;
+if(audioUnlockPromise)return audioUnlockPromise;
+audioUnlockPromise=(async()=>{
+try{
+const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+if(!AudioContextClass)return false;
+if(!audioContext)audioContext=new AudioContextClass();
+if(audioContext.state!=="running")await audioContext.resume();
+audioWasUnlocked=audioContext.state==="running";
+return audioWasUnlocked;
+}catch{return false}
+finally{audioUnlockPromise=null}
+})();
+return audioUnlockPromise;
+}
+
+function updateSoundButton(){
+soundToggle.textContent=soundEnabled?"🔊 صدا روشن":"🔇 صدا خاموش";
+soundToggle.setAttribute("aria-pressed",String(soundEnabled));
+}
+
+document.addEventListener("pointerdown",event=>{
+if(audioWasUnlocked)return;
+const clickedAnswer=event.target.closest?.(".answer");
+const clickedSoundButton=event.target.closest?.("#soundToggle");
+unlockAudio().then(ready=>{
+if(!ready)return;
+if(!clickedAnswer&&!clickedSoundButton&&!answered&&soundEnabled&&activeCategory)playClockTick();
+});
+},true);
+
+function playTone(type){
+if(!soundEnabled)return;
+if(!audioContext||audioContext.state!=="running"){
+unlockAudio().then(ready=>{if(ready&&soundEnabled)playTone(type)});
+return;
+}
+try{
+const now=audioContext.currentTime;
+const notes=[{f:660,t:0,d:.12},{f:880,t:.11,d:.18},{f:1175,t:.25,d:.22}];
+notes.forEach(note=>{
+const oscillator=audioContext.createOscillator();
+const gain=audioContext.createGain();
+oscillator.type="sine";
+oscillator.frequency.setValueAtTime(note.f,now+note.t);
+gain.gain.setValueAtTime(.0001,now+note.t);
+gain.gain.exponentialRampToValueAtTime(.24,now+note.t+.015);
+gain.gain.exponentialRampToValueAtTime(.0001,now+note.t+note.d);
+oscillator.connect(gain);gain.connect(audioContext.destination);
+oscillator.start(now+note.t);oscillator.stop(now+note.t+note.d+.02);
+});
+}catch{}
+}
+
+function playClockTick(){
+if(!soundEnabled||!audioWasUnlocked||!audioContext||audioContext.state!=="running")return;
+try{
+const now=audioContext.currentTime;
+const length=Math.floor(audioContext.sampleRate*.065);
+const buffer=audioContext.createBuffer(1,length,audioContext.sampleRate);
+const data=buffer.getChannelData(0);
+for(let i=0;i<length;i++){const t=i/length;data[i]=(Math.random()*2-1)*Math.pow(1-t,5)}
+const source=audioContext.createBufferSource();
+source.buffer=buffer;
+const filter=audioContext.createBiquadFilter();
+filter.type="bandpass";filter.frequency.value=clockTickPhase%2===0?1700:2300;filter.Q.value=1.5;
+const gain=audioContext.createGain();
+gain.gain.setValueAtTime(.0001,now);
+gain.gain.linearRampToValueAtTime(.9,now+.003);
+gain.gain.exponentialRampToValueAtTime(.0001,now+.06);
+source.connect(filter);filter.connect(gain);gain.connect(audioContext.destination);
+clockTickSources.add(source);
+source.onended=()=>clockTickSources.delete(source);
+source.start(now);source.stop(now+.065);clockTickPhase++;
+}catch{}
+}
+
+function stopClockTicks(){
+if(!audioContext)return;
+for(const source of clockTickSources){try{source.stop()}catch{}}
+clockTickSources.clear();
+}
+
+function playTimeUp(){
+if(!soundEnabled)return;
+if(!audioContext||audioContext.state!=="running"){
+unlockAudio().then(ready=>{if(ready&&soundEnabled)playTimeUp()});
+return;
+}
+try{
+const now=audioContext.currentTime;
+const hit=audioContext.createOscillator();
+const hitGain=audioContext.createGain();
+hit.type="sine";
+hit.frequency.setValueAtTime(150,now);
+hit.frequency.exponentialRampToValueAtTime(48,now+.48);
+hitGain.gain.setValueAtTime(.0001,now);
+hitGain.gain.exponentialRampToValueAtTime(.72,now+.018);
+hitGain.gain.exponentialRampToValueAtTime(.0001,now+.62);
+hit.connect(hitGain);hitGain.connect(audioContext.destination);
+hit.start(now);hit.stop(now+.65);
+[0,.16,.32].forEach((offset,index)=>{
+const osc=audioContext.createOscillator();
+const gain=audioContext.createGain();
+osc.type="sawtooth";
+osc.frequency.setValueAtTime([880,660,440][index],now+offset);
+osc.frequency.exponentialRampToValueAtTime([660,440,300][index],now+offset+.22);
+gain.gain.setValueAtTime(.0001,now+offset);
+gain.gain.exponentialRampToValueAtTime(.3,now+offset+.012);
+gain.gain.exponentialRampToValueAtTime(.0001,now+offset+.27);
+osc.connect(gain);gain.connect(audioContext.destination);
+osc.start(now+offset);osc.stop(now+offset+.29);
+});
+}catch{}
+}
+
+soundToggle.addEventListener("click",async()=>{
+const wasUnlocked=audioWasUnlocked;
+const ready=await unlockAudio();
+if(!ready)return;
+if(!wasUnlocked){
+soundEnabled=true;updateSoundButton();
+if(!answered&&activeCategory)playClockTick();
+return;
+}
+soundEnabled=!soundEnabled;
+updateSoundButton();
+if(soundEnabled&&!answered&&activeCategory)playClockTick();
+else stopClockTicks();
+});
+
+function selectCategory(category){
+activeCategory=category;
+questions=questionBanks[category];
+currentQuestion=0;
+score=0;
+answered=false;
+lastSelected=null;
+lastTimedOut=false;
+currentBatch=[];
+roundQuestions=[];
+
+$("categoryScreen").classList.add("hidden");
+$("result").classList.add("hidden");
+$("quiz").classList.remove("hidden");
+scoreLabel.textContent="امتیاز این دور: ۰";
+
+createNewBatch();
+showQuestion();
+requestAnimationFrame(()=>requestAnimationFrame(setInitialCardPosition));
+}
+
+document.querySelectorAll(".category-card").forEach(button=>{
+button.addEventListener("click",()=>{
+unlockAudio();
+selectCategory(button.dataset.category);
+});
+});
+
+function showQuestion(){
+stopTimer();
+const restoreAnswered=answered;
+gameCard.classList.remove("danger");
+timeLeft=10;
+lastDisplayedSecond=10;
+updateTimerDisplay();
+
+const item=roundQuestions[currentQuestion];
+updateRoundProgress();
+questionNumber.textContent="سؤال "+toPersianNumber(currentQuestion+1)+" از "+toPersianNumber(roundQuestions.length);
+questionText.textContent=item.question;
+answersBox.innerHTML="";
+feedback.textContent="";
+feedback.className="feedback";
+nextWrap.classList.remove("show");
+scoreLabel.textContent="امتیاز این دور: "+toPersianNumber(score);
+
+const shuffledAnswers=shuffle(item.answers.map((answer,index)=>({text:answer,originalIndex:index})));
+shuffledAnswers.forEach((answer,index)=>{
+const button=document.createElement("button");
+button.type="button";button.className="answer";
+button.dataset.originalIndex=answer.originalIndex;
+const number=document.createElement("span");
+number.className="number";number.textContent=toPersianNumber(index+1);
+const text=document.createElement("span");text.textContent=answer.text;
+button.append(number,text);
+button.addEventListener("click",()=>{if(!answered)chooseAnswer(answer.originalIndex,button)});
+answersBox.appendChild(button);
+});
+
+$("quiz").classList.remove("question-enter");
+void $("quiz").offsetWidth;
+$("quiz").classList.add("question-enter");
+
+if(restoreAnswered){
+const allButtons=answersBox.querySelectorAll(".answer");
+allButtons.forEach(button=>{
+button.disabled=true;
+const originalIndex=Number(button.dataset.originalIndex);
+if(originalIndex===item.correct)button.classList.add("correct");
+if(lastSelected!==null&&originalIndex===lastSelected&&lastSelected!==item.correct)button.classList.add("wrong");
+});
+if(lastTimedOut||lastSelected!==null&&lastSelected!==item.correct)gameCard.classList.add("danger");
+feedback.className="feedback show "+(lastSelected===item.correct?"good":"bad");
+feedback.textContent=lastSelected===item.correct?"🎉 آفرین! پاسخ درست بود. "+item.explanation:(lastTimedOut?"⏰ زمان تموم شد!":"✨ این بار درست نبود!")+" پاسخ صحیح مشخص شده. "+item.explanation;
+addSource(item);
+nextButton.textContent=currentQuestion===roundQuestions.length-1?"دیدن نتیجه نهایی 🏆":"سؤال بعدی ←";
+nextWrap.classList.add("show");
+}else startTimer();
+}
+
+function addSource(item){
+const source=document.createElement("span");
+source.className="source";
+source.textContent="منبع: "+item.source;
+feedback.appendChild(source);
+}
+
+function updateTimerDisplay(){
+const shown=Math.max(0,Math.ceil(timeLeft));
+timerNumber.textContent=toPersianNumber(shown)+" ثانیه";
+timerFill.style.width=(Math.max(0,timeLeft)/10*100)+"%";
+const urgent=timeLeft<=3;
+timerNumber.classList.toggle("urgent",urgent);
+timerFill.classList.toggle("urgent",urgent);
+}
+
+function startTimer(){
+stopTimer();
+timerStartedAt=performance.now();
+lastDisplayedSecond=10;
+timeLeft=10;
+updateTimerDisplay();
+let lastTickAt=-0;
+
+timerInterval=setInterval(()=>{
+if(answered){stopTimer();return}
+const elapsedMs=performance.now()-timerStartedAt;
+const elapsedSeconds=elapsedMs/1000;
+const shown=Math.max(0,10-Math.floor(elapsedSeconds));
+timeLeft=Math.max(0,10-elapsedSeconds);
+
+let tickInterval=650;
+if(timeLeft<=3)tickInterval=480;
+if(timeLeft<=2)tickInterval=350;
+if(timeLeft<=1)tickInterval=260;
+
+if(elapsedMs-lastTickAt>=tickInterval&&elapsedMs<10000){
+lastTickAt=elapsedMs;playClockTick();
+}
+if(shown!==lastDisplayedSecond)lastDisplayedSecond=shown;
+updateTimerDisplay();
+
+if(elapsedMs>=10000){
+timeLeft=0;updateTimerDisplay();
+stopTimer();playTimeUp();chooseAnswer(null,null,true);
+}
+},20);
+}
+
+function stopTimer(){
+if(timerInterval!==null){clearInterval(timerInterval);timerInterval=null}
+stopClockTicks();
+}
+
+function createSparkles(){
+const rect=gameCard.getBoundingClientRect();
+for(let i=0;i<6;i++){
+const sparkle=document.createElement("span");
+sparkle.className="sparkle";
+sparkle.textContent=Math.random()>.5?"✦":"✧";
+sparkle.style.left=(rect.left+Math.random()*rect.width)+"px";
+sparkle.style.top=(rect.top+rect.height*.35+Math.random()*130)+"px";
+sparkle.style.animationDelay=(Math.random()*.18)+"s";
+document.body.appendChild(sparkle);
+setTimeout(()=>sparkle.remove(),1200);
+}
+}
+
+function chooseAnswer(selected,selectedButton,timedOut=false){
+if(answered)return;
+answered=true;
+stopTimer();
+const item=roundQuestions[currentQuestion];
+const allButtons=answersBox.querySelectorAll(".answer");
+allButtons.forEach(button=>button.disabled=true);
+lastSelected=selected;
+lastTimedOut=timedOut;
+updateRoundProgress();
+
+if(selected===item.correct){
+const previousLevel=getLevel();
+score+=1;
+totalXP+=1;
+
+/* ثبت یک XP برای همان درسی که بازیکن در آن پاسخ درست داده */
+subjectXP[activeCategory]=(subjectXP[activeCategory]||0)+1;
+
+const newLevel=getLevel();
+const levelUp=newLevel>previousLevel;
+if(selectedButton)selectedButton.classList.add("correct");
+feedback.className="feedback show good";
+feedback.textContent="🎉 آفرین! پاسخ درست بود؛ ۱ امتیاز و ۱ XP گرفتی. "+(levelUp?"🏆 تبریک! به لول "+toPersianNumber(newLevel)+" رسیدی! ":"")+item.explanation;
+createSparkles();
+playTone("correct");
+}else{
+gameCard.classList.add("danger");
+if(selectedButton)selectedButton.classList.add("wrong");
+allButtons.forEach(button=>{
+if(Number(button.dataset.originalIndex)===item.correct)button.classList.add("correct");
+});
+//if("vibrate" in navigator)navigator.vibrate(timedOut?[180,70,180]:120);
+feedback.className="feedback show bad";
+feedback.textContent=(timedOut?"⏰ زمان تموم شد!":"✨ این بار درست نبود!")+" پاسخ صحیح مشخص شده. "+item.explanation;
+if(!timedOut)playTimeUp();
+}
+addSource(item);
+scoreLabel.textContent="امتیاز این دور: "+toPersianNumber(score);
+updatePlayerInfo();
+saveProgress();
+if(selected===item.correct)syncProgressToServer();
+nextButton.textContent=currentQuestion===roundQuestions.length-1?"دیدن نتیجه نهایی 🏆":"سؤال بعدی ←";
+nextWrap.classList.add("show");
+nextButton.focus({preventScroll:true});
+}
+
+function goToNextQuestion(){
+if(!answered)return;
+currentQuestion++;
+answered=false;
+lastSelected=null;
+lastTimedOut=false;
+if(currentQuestion<roundQuestions.length){
+saveProgress();
+showQuestion();
+}else showResult();
+}
+nextButton.addEventListener("click",goToNextQuestion);
+
+function showResult(){
+stopTimer();
+$("quiz").classList.add("hidden");
+$("result").classList.remove("hidden");
+saveProgress();
+updatePlayerInfo();
+
+$("resultText").textContent=playerName+"، این دور رو به پایان رسوندی! | لول فعلی: "+toPersianNumber(getLevel())+" | XP این لول: "+toPersianNumber(getLevelXP())+" از ۱۰";
+$("finalScore").textContent=toPersianNumber(score)+" از ۱۰ امتیاز";
+playTone("correct");
+
+requestAnimationFrame(()=>requestAnimationFrame(setInitialCardPosition));
+}
+
+$("replayButton").addEventListener("click",()=>{
+currentQuestion=0;score=0;answered=false;lastSelected=null;lastTimedOut=false;
+$("result").classList.add("hidden");
+$("quiz").classList.remove("hidden");
+scoreLabel.textContent="امتیاز این دور: ۰";
+progressFill.style.width="0%";
+createNewBatch();
+showQuestion();
+requestAnimationFrame(()=>requestAnimationFrame(setInitialCardPosition));
+});
+
+$("changeCategoryButton").addEventListener("click",()=>{
+stopTimer();
+activeCategory=null;
+$("result").classList.add("hidden");
+$("quiz").classList.add("hidden");
+$("categoryScreen").classList.remove("hidden");
+requestAnimationFrame(()=>requestAnimationFrame(setInitialCardPosition));
+});
+
+updatePlayerInfo();
+updateSoundButton();
+scoreLabel.textContent="امتیاز این دور: ۰";
+cloudSyncReady=loadCloudProgress();
+
+requestAnimationFrame(()=>requestAnimationFrame(setInitialCardPosition));
+window.addEventListener("resize",()=>requestAnimationFrame(setInitialCardPosition));
+</script>
+</body>
+</html>
